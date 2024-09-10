@@ -1,0 +1,50 @@
+environment: staging
+
+aws:
+  region: us-east-1
+  account_id: "234567890123"
+
+s3:
+  bucket: spark-etl-staging-data
+  raw_prefix: raw
+  bronze_prefix: bronze
+  silver_prefix: silver
+  gold_prefix: gold
+  checkpoint_prefix: checkpoints
+
+spark:
+  app_name: spark-batch-etl
+  shuffle_partitions: 200
+  executor_memory: 4g
+  executor_cores: 2
+  driver_memory: 4g
+  dynamic_allocation: true
+  min_executors: 2
+  max_executors: 10
+  delta_log_retention: "168 hours"
+
+tables:
+  orders:
+    source_format: json
+    partition_columns:
+      - order_year
+      - order_month
+    retention_days: 180
+  customers:
+    source_format: csv
+    retention_days: 365
+  inventory:
+    source_format: csv
+    partition_columns:
+      - snapshot_date
+    retention_days: 90
+
+quality:
+  null_threshold: 0.005
+  freshness_max_hours: 24
+  anomaly_z_score: 3.0
+  anomaly_lookback_days: 30
+
+logging:
+  level: INFO
+  json_output: true

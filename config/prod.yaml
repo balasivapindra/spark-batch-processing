@@ -1,0 +1,57 @@
+environment: prod
+
+aws:
+  region: us-east-1
+  account_id: "345678901234"
+
+s3:
+  bucket: spark-etl-prod-data
+  raw_prefix: raw
+  bronze_prefix: bronze
+  silver_prefix: silver
+  gold_prefix: gold
+  checkpoint_prefix: checkpoints
+
+spark:
+  app_name: spark-batch-etl
+  shuffle_partitions: 400
+  executor_memory: 8g
+  executor_cores: 4
+  driver_memory: 8g
+  dynamic_allocation: true
+  min_executors: 4
+  max_executors: 20
+  delta_log_retention: "720 hours"
+
+tables:
+  orders:
+    source_format: json
+    partition_columns:
+      - order_year
+      - order_month
+    retention_days: 365
+  customers:
+    source_format: csv
+    retention_days: 730
+  inventory:
+    source_format: csv
+    partition_columns:
+      - snapshot_date
+    retention_days: 180
+
+quality:
+  null_threshold: 0.001
+  freshness_max_hours: 6
+  anomaly_z_score: 2.5
+  anomaly_lookback_days: 30
+
+logging:
+  level: INFO
+  json_output: true
+
+alerting:
+  slack_webhook: ${SLACK_WEBHOOK_URL}
+  pagerduty_key: ${PAGERDUTY_ROUTING_KEY}
+  email_recipients:
+    - data-eng@company.com
+    - oncall@company.com

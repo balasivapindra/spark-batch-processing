@@ -1,0 +1,48 @@
+environment: dev
+
+aws:
+  region: us-east-1
+  account_id: "123456789012"
+
+s3:
+  bucket: spark-etl-dev-data
+  raw_prefix: raw
+  bronze_prefix: bronze
+  silver_prefix: silver
+  gold_prefix: gold
+  checkpoint_prefix: checkpoints
+
+spark:
+  app_name: spark-batch-etl
+  shuffle_partitions: 8
+  executor_memory: 2g
+  executor_cores: 1
+  driver_memory: 2g
+  dynamic_allocation: false
+  delta_log_retention: "168 hours"
+
+tables:
+  orders:
+    source_format: json
+    partition_columns:
+      - order_year
+      - order_month
+    retention_days: 90
+  customers:
+    source_format: csv
+    retention_days: 365
+  inventory:
+    source_format: csv
+    partition_columns:
+      - snapshot_date
+    retention_days: 30
+
+quality:
+  null_threshold: 0.01
+  freshness_max_hours: 48
+  anomaly_z_score: 3.0
+  anomaly_lookback_days: 14
+
+logging:
+  level: DEBUG
+  json_output: false
